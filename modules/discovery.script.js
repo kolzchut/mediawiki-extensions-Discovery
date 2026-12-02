@@ -84,10 +84,10 @@
 
 	// wgArticleId is 0 for special pages and nonexistent pages
 	if ( mw.config.get( 'wgArticleId' ) > 0 && !mw.discovery.disabled ) {
-		function initializeDiscovery() {
+		const initializeDiscovery = function () {
 			api.get( {
 				action: 'discovery',
-				title: mw.config.get( 'wgPageName' )
+				pageid: mw.config.get( 'wgArticleId' )
 			} )
 				.then( ( response ) => {
 					if ( response.discovery.ads.length === 0 ) {
@@ -101,7 +101,7 @@
 					document.querySelector( '.discovery' ).append( discoveryDOM );
 					mw.discovery.trackDiscoveryEvents();
 				} );
-		}
+		};
 
 		// Use mw.hook for better MediaWiki integration
 		mw.hook( 'wikipage.content' ).add( initializeDiscovery );

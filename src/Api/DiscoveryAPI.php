@@ -38,8 +38,22 @@ class DiscoveryAPI extends ApiBase {
 		return [
 			'title' => [
 				ParamValidator::PARAM_TYPE => 'string',
-				ParamValidator::PARAM_REQUIRED => true
-			]
+				// Kept for older clients, such as a browser still running the previous
+				// version of the module; the widget itself queries by page ID.
+				ParamValidator::PARAM_DEPRECATED => true,
+			],
+			'pageid' => [
+				ParamValidator::PARAM_TYPE => 'integer',
+			],
+		];
+	}
+
+	/**
+	 * @inheritDoc
+	 */
+	protected function getExamplesMessages() {
+		return [
+			'action=discovery&pageid=123' => 'apihelp-discovery-example-pageid',
 		];
 	}
 
@@ -52,11 +66,11 @@ class DiscoveryAPI extends ApiBase {
 
 		$queryResult = $this->getResult();
 		$params = $this->extractRequestParams();
-		$title = Title::newFromText( $params['title'] );
+		// Requires exactly one of title/pageid, and dies with invalidtitle for an
+		// unparseable title and nosuchpageid for an unknown page ID.
+		$title = $this->getTitleFromTitleOrPageId( $params );
 
-		if ( !$title || $title->isExternal() ) {
-			$this->dieWithError( [ 'apierror-invalidtitle', wfEscapeWikiText( $params['title'] ) ] );
-		}
+		// Only reachable by title: a title from a page ID always exists
 		if ( !$title->exists() ) {
 			$this->dieWithError(
 				[ 'apierror-missingtitle-byname', wfEscapeWikiText( $title->getPrefixedText() ) ],

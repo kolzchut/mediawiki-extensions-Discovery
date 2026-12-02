@@ -3,7 +3,7 @@
 ## Purpose
 
 The Discovery extension can be used to fetch existing ads created by extension:Promoter.
-Promoter campaigns correspond to categories; when the Discovery API is passed a page title, it
+Promoter campaigns correspond to categories; when the Discovery API is passed a page ID, it
 retrieves all the ads that belong to those campaigns/categories, and selects 4 of them.
 If there aren't 4 ads, it fetches additional as from the fallback campaign.
 
@@ -62,11 +62,18 @@ For automatic tracking of Discovery events in Google Analytics or other analytic
 You can do either of the following:
 1. Use the tag `<discovery>` to get the component in the text
 2. Add `<div class="discovery"></div>` in the desired location and add RL module `ext.discovery` yourself
-3. Execute a GET request to `https://example.com/api.php?action=discovery&title=page_title&format=json` and create your own component/UI
+3. Execute a GET request to `https://example.com/api.php?action=discovery&pageid=123&format=json` and create your own component/UI
+
+The API takes exactly one of `pageid` or `title`. Querying by `title` is deprecated (the response carries
+a deprecation warning) and is kept only for older clients; the widget queries by `pageid`.
 
 If using the 1st or 2nd option, you can disable the component on a specific page by using the parser function `{{#disable_discovery:}}`
 
 ## Changelog
+### 0.7.0, 2026-12-02
+- Query the API by `pageid`, and make the widget use it. Querying by `title` still works but is
+  deprecated.
+
 ### 0.6.1, 2026-12-02
 - Answer an invalid or nonexistent `title` with a proper API error (`invalidtitle`,
   `missingtitle`) instead of an internal error; an invalid title used to crash the module.

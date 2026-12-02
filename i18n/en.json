@@ -3,5 +3,9 @@
 		"authors": []
 	},
 	"discovery-desc": "A taboola-like discovery component for internal ads.\nIt is very Kol-Zchut-specific.",
-	"discovery-component-title": "You might be interested in"
+	"discovery-component-title": "You might be interested in",
+	"apihelp-discovery-summary": "Get the Promoter ads to show in the Discovery component of a page.",
+	"apihelp-discovery-param-pageid": "ID of the page to get ads for.",
+	"apihelp-discovery-param-title": "Title of the page to get ads for. Use <var>pageid</var> instead.",
+	"apihelp-discovery-example-pageid": "Get the ads for the page with ID 123."
 }
