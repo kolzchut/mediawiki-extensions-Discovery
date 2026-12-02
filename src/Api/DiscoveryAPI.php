@@ -7,7 +7,6 @@
 namespace MediaWiki\Extension\Discovery\Api;
 
 use ApiBase;
-use InvalidArgumentException;
 use MediaWiki\Extension\Promoter\Ad;
 use MediaWiki\Extension\Promoter\AdCampaign;
 use MediaWiki\Extension\Promoter\AdDataException;
@@ -50,16 +49,24 @@ class DiscoveryAPI extends ApiBase {
 	public function execute(): void {
 		$fallbackCampaign = $this->getConfig()->get( 'PromoterFallbackCampaign' );
 		$this->config = $this->getConfig()->get( 'DiscoveryConfig' );
-		// Allow short caching
-		$this->getMain()->setCacheMaxAge( 300 );
 
-		$queryResult  = $this->getResult();
-		$params       = $this->extractRequestParams();
-		$title        = Title::newFromText( $params['title'] );
+		$queryResult = $this->getResult();
+		$params = $this->extractRequestParams();
+		$title = Title::newFromText( $params['title'] );
 
-		if ( !$title->exists() ) {
-			throw new InvalidArgumentException( "$title does not exist" );
+		if ( !$title || $title->isExternal() ) {
+			$this->dieWithError( [ 'apierror-invalidtitle', wfEscapeWikiText( $params['title'] ) ] );
 		}
+		if ( !$title->exists() ) {
+			$this->dieWithError(
+				[ 'apierror-missingtitle-byname', wfEscapeWikiText( $title->getPrefixedText() ) ],
+				'missingtitle'
+			);
+		}
+
+		// Allow short caching. Set only once the request is known to be valid: the error
+		// path keeps whatever max-age was set, and an error should not be cached at all.
+		$this->getMain()->setCacheMaxAge( 300 );
 
 		// Get page categories
 		$categories = $this->getCategoriesByTitle( $title );

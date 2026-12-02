@@ -67,6 +67,11 @@ You can do either of the following:
 If using the 1st or 2nd option, you can disable the component on a specific page by using the parser function `{{#disable_discovery:}}`
 
 ## Changelog
+### 0.6.1, 2026-12-02
+- Answer an invalid or nonexistent `title` with a proper API error (`invalidtitle`,
+  `missingtitle`) instead of an internal error; an invalid title used to crash the module.
+- Do not let an error response be cached for 5 minutes.
+
 ### 0.6.0, 2026-02-17
 Modernize for MediaWiki 1.43+:
 - Add PHP namespaces (`MediaWiki\Extension\Discovery\`)
