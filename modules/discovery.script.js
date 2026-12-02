@@ -84,24 +84,36 @@
 
 	// wgArticleId is 0 for special pages and nonexistent pages
 	if ( mw.config.get( 'wgArticleId' ) > 0 && !mw.discovery.disabled ) {
-		function initializeDiscovery() {
+		const hideDiscovery = function () {
+			Array.prototype.forEach.call( document.querySelectorAll( '.discovery-wrapper, .discovery' ), ( el ) => {
+				el.classList.add( 'discovery-no-ads' );
+			} );
+		};
+
+		const initializeDiscovery = function () {
 			api.get( {
 				action: 'discovery',
-				title: mw.config.get( 'wgPageName' )
+				pageid: mw.config.get( 'wgArticleId' )
 			} )
 				.then( ( response ) => {
 					if ( response.discovery.ads.length === 0 ) {
-						Array.prototype.forEach.call( document.querySelectorAll( '.discovery-wrapper, .discovery' ), ( el ) => {
-							el.classList.add( 'discovery-no-ads' );
-						} );
+						hideDiscovery();
 						return;
 					}
 
 					const discoveryDOM = mw.discovery.buildDOM( response.discovery );
 					document.querySelector( '.discovery' ).append( discoveryDOM );
 					mw.discovery.trackDiscoveryEvents();
+				} )
+				// A failed request (an API error, such as a not-yet-updated server
+				// during a rolling deploy, or a network error) has no ads to show:
+				// hide the component as if it had none, rather than leave an
+				// empty box with a title.
+				.catch( ( code ) => {
+					hideDiscovery();
+					mw.log.warn( 'Discovery: could not load ads', code );
 				} );
-		}
+		};
 
 		// Use mw.hook for better MediaWiki integration
 		mw.hook( 'wikipage.content' ).add( initializeDiscovery );

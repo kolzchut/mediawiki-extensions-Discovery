@@ -7,7 +7,6 @@
 namespace MediaWiki\Extension\Discovery\Api;
 
 use ApiBase;
-use InvalidArgumentException;
 use MediaWiki\Extension\Promoter\Ad;
 use MediaWiki\Extension\Promoter\AdCampaign;
 use MediaWiki\Extension\Promoter\AdDataException;
@@ -39,8 +38,22 @@ class DiscoveryAPI extends ApiBase {
 		return [
 			'title' => [
 				ParamValidator::PARAM_TYPE => 'string',
-				ParamValidator::PARAM_REQUIRED => true
-			]
+				// Kept for older clients, such as a browser still running the previous
+				// version of the module; the widget itself queries by page ID.
+				ParamValidator::PARAM_DEPRECATED => true,
+			],
+			'pageid' => [
+				ParamValidator::PARAM_TYPE => 'integer',
+			],
+		];
+	}
+
+	/**
+	 * @inheritDoc
+	 */
+	protected function getExamplesMessages() {
+		return [
+			'action=discovery&pageid=123' => 'apihelp-discovery-example-pageid',
 		];
 	}
 
@@ -50,16 +63,24 @@ class DiscoveryAPI extends ApiBase {
 	public function execute(): void {
 		$fallbackCampaign = $this->getConfig()->get( 'PromoterFallbackCampaign' );
 		$this->config = $this->getConfig()->get( 'DiscoveryConfig' );
-		// Allow short caching
-		$this->getMain()->setCacheMaxAge( 300 );
 
-		$queryResult  = $this->getResult();
-		$params       = $this->extractRequestParams();
-		$title        = Title::newFromText( $params['title'] );
+		$queryResult = $this->getResult();
+		$params = $this->extractRequestParams();
+		// Requires exactly one of title/pageid, and dies with invalidtitle for an
+		// unparseable title and nosuchpageid for an unknown page ID.
+		$title = $this->getTitleFromTitleOrPageId( $params );
 
+		// Only reachable by title: a title from a page ID always exists
 		if ( !$title->exists() ) {
-			throw new InvalidArgumentException( "$title does not exist" );
+			$this->dieWithError(
+				[ 'apierror-missingtitle-byname', wfEscapeWikiText( $title->getPrefixedText() ) ],
+				'missingtitle'
+			);
 		}
+
+		// Allow short caching. Set only once the request is known to be valid: the error
+		// path keeps whatever max-age was set, and an error should not be cached at all.
+		$this->getMain()->setCacheMaxAge( 300 );
 
 		// Get page categories
 		$categories = $this->getCategoriesByTitle( $title );
