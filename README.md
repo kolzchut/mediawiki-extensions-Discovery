@@ -73,6 +73,8 @@ If using the 1st or 2nd option, you can disable the component on a specific page
 ### 0.7.0, 2026-12-02
 - Query the API by `pageid`, and make the widget use it. Querying by `title` still works but is
   deprecated.
+- Hide the component when its API request fails, as when there are no ads, instead of leaving an
+  empty box with a title.
 
 ### 0.6.1, 2026-12-02
 - Answer an invalid or nonexistent `title` with a proper API error (`invalidtitle`,
